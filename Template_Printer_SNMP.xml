@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zabbix-export>
+    <version>6.0</version>
+    <date>2026-06-17T12:00:00Z</date>
+    <templates>
+        <template>
+            <template>Template Printer SNMP</template>
+            <name>Template Printer SNMP</name>
+            <groups>
+                <group>
+                    <name>Templates/Network devices</name>
+                </group>
+            </groups>
+            <macros>
+                <macro>
+                    <macro>{$SNMP_COMMUNITY}</macro>
+                    <value>public</value>
+                </macro>
+                <macro>
+                    <macro>{$SNMP_PORT}</macro>
+                    <value>161</value>
+                </macro>
+                <macro>
+                    <macro>{$TONER_LOW}</macro>
+                    <value>15</value>
+                </macro>
+                <macro>
+                    <macro>{$TONER_CRITICAL}</macro>
+                    <value>5</value>
+                </macro>
+            </macros>
+            <items>
+                <item>
+                    <name>Device uptime</name>
+                    <key>printer.uptime</key>
+                    <type>SNMPv2 agent</type>
+                    <snmp_community>{$SNMP_COMMUNITY}</snmp_community>
+                    <snmp_oid>.1.3.6.1.2.1.1.3.0</snmp_oid>
+                    <snmp_port>{$SNMP_PORT}</snmp_port>
+                    <value_type>0</value_type>
+                    <units>s</units>
+                    <history>90d</history>
+                    <trends>365d</trends>
+                    <delay>5m</delay>
+                    <status>0</status>
+                    <state>0</state>
+                    <discover>1</discover>
+                    <description>Время работы принтера с момента последней перезагрузки</description>
+                </item>
+                <item>
+                    <name>Printer error state</name>
+                    <key>printer.error</key>
+                    <type>SNMPv2 agent</type>
+                    <snmp_community>{$SNMP_COMMUNITY}</snmp_community>
+                    <snmp_oid>.1.3.6.1.2.1.43.13.4.1.2.1.1</snmp_oid>
+                    <snmp_port>{$SNMP_PORT}</snmp_port>
+                    <value_type>0</value_type>
+                    <history>90d</history>
+                    <trends>365d</trends>
+                    <delay>30s</delay>
+                    <status>0</status>
+                    <state>0</state>
+                    <discover>1</discover>
+                    <description>Код ошибки принтера (0 = нет ошибки)</description>
+                </item>
+                <item>
+                    <name>Toner level</name>
+                    <key>toner.level</key>
+                    <type>SNMPv2 agent</type>
+                    <snmp_community>{$SNMP_COMMUNITY}</snmp_community>
+                    <snmp_oid>.1.3.6.1.2.1.43.11.1.1.9.1.1</snmp_oid>
+                    <snmp_port>{$SNMP_PORT}</snmp_port>
+                    <value_type>0</value_type>
+                    <units>%</units>
+                    <history>90d</history>
+                    <trends>365d</trends>
+                    <delay>1m</delay>
+                    <status>0</status>
+                    <state>0</state>
+                    <discover>1</discover>
+                    <description>Уровень тонера в процентах</description>
+                </item>
+                <item>
+                    <name>Network traffic (incoming)</name>
+                    <key>printer.network.in</key>
+                    <type>SNMPv2 agent</type>
+                    <snmp_community>{$SNMP_COMMUNITY}</snmp_community>
+                    <snmp_oid>.1.3.6.1.2.1.2.2.1.10.1</snmp_oid>
+                    <snmp_port>{$SNMP_PORT}</snmp_port>
+                    <value_type>0</value_type>
+                    <units>B</units>
+                    <history>90d</history>
+                    <trends>365d</trends>
+                    <delay>1m</delay>
+                    <status>0</status>
+                    <state>0</state>
+                    <discover>1</discover>
+                    <description>Входящий сетевой трафик (байты)</description>
+                </item>
+                <item>
+                    <name>Network traffic (outgoing)</name>
+                    <key>printer.network.out</key>
+                    <type>SNMPv2 agent</type>
+                    <snmp_community>{$SNMP_COMMUNITY}</snmp_community>
+                    <snmp_oid>.1.3.6.1.2.1.2.2.1.16.1</snmp_oid>
+                    <snmp_port>{$SNMP_PORT}</snmp_port>
+                    <value_type>0</value_type>
+                    <units>B</units>
+                    <history>90d</history>
+                    <trends>365d</trends>
+                    <delay>1m</delay>
+                    <status>0</status>
+                    <state>0</state>
+                    <discover>1</discover>
+                    <description>Исходящий сетевой трафик (байты)</description>
+                </item>
+            </items>
+            <triggers>
+                <trigger>
+                    <expression>last(/Template Printer SNMP/toner.level)&lt;{$TONER_CRITICAL}</expression>
+                    <name>Toner is critical</name>
+                    <priority>5</priority>
+                    <status>0</status>
+                    <comments>Уровень тонера ниже {$TONER_CRITICAL}% — срочно замени картридж</comments>
+                </trigger>
+                <trigger>
+                    <expression>last(/Template Printer SNMP/toner.level)&lt;{$TONER_LOW}</expression>
+                    <name>Toner is low</name>
+                    <priority>3</priority>
+                    <status>0</status>
+                    <comments>Уровень тонера ниже {$TONER_LOW}% — скоро потребуется замена</comments>
+                </trigger>
+                <trigger>
+                    <expression>last(/Template Printer SNMP/printer.error)!=0</expression>
+                    <name>Printer error detected</name>
+                    <priority>4</priority>
+                    <status>0</status>
+                    <comments>Принтер сообщил об ошибке. Проверьте состояние устройства</comments>
+                </trigger>
+                <trigger>
+                    <expression>nodata(/Template Printer SNMP/toner.level,10m)=1</expression>
+                    <name>Printer is offline</name>
+                    <priority>4</priority>
+                    <status>0</status>
+                    <comments>Принтер не отвечает на SNMP-запросы более 10 минут</comments>
+                </trigger>
+            </triggers>
+        </template>
+    </templates>
+</zabbix-export>
